@@ -6,11 +6,12 @@ table thead tr th {
 table tbody tr td {
   font-size: 13px !important;
   font-weight: normal;
+  padding: 5px 8px !important;
 }
 
-/* .modal-content {
-  width: auto !important;
-} */
+.modal-xl {
+  --bs-modal-width: 1300px !important;
+}
 
 .w-15 {
   width: 200px;
@@ -24,10 +25,22 @@ table tbody tr td {
   font-size: 16px;
   cursor: pointer;
 }
-.fs-8 {
-  font-size: 14px;
+.fs-14 {
+  font-size: 14px !important;
 }
 
 .cursor-pointer {
   cursor: pointer;
+}
+
+.color-blue {
+  color: DodgerBlue;
+}
+
+.color-gray {
+  color: gray;
+}
+
+.w-120px {
+  width: 105px;
 }

@@ -5,7 +5,7 @@ import { DropdownOptions } from '../elements/DropdownOptions'
 export const Header = ({ isAuthenticated, setIsAuthenticated }) => {
 
     return (
-        <nav className="navbar fixed-top navbar-expand-sm border-bottom">
+        <nav className="navbar fixed-top navbar-expand-sm border-bottom navbar-expand-lg bg-body-tertiary">
             <div className="container">
                 <Link to="" className="navbar-brand"><img src={Logo} className="img-fluid" style={{ maxHeight: '40px' }} alt="Car Parking Logo" /></Link>
                 <button
