@@ -15,3 +15,7 @@
 .w-180 {
     width: 180px;
 }
+
+.progress, .progress-stacked {
+    border-radius: 0 !important;
+}

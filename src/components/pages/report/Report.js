@@ -268,7 +268,7 @@ export const Report = ({ setcheckoutSlot, checkoutSlot, onCheckoutCompleted, set
         <div>
             <Modal show={checkoutSlot} onHide={handleClose} keyboard={false} backdrop="static" modal-dialog centered size="xl" className='ps-3'>
                 <Modal.Header closeButton>
-                    <Modal.Title className='fs-5'>Report generated from {formatDate(fromDate, 'ddMMM')} to {formatDate(toDate, 'ddMMM')}</Modal.Title>
+                    <Modal.Title className='fs-5'>{!isCheckout && `Report generated from ${formatDate(fromDate, 'ddMMMyyyy')} to ${formatDate(toDate, 'ddMMMyyyy')}`} {isCheckout && `Checkout till ${formatDate(fromDate, 'ddMMMyyyy')}`}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <div className='gap-2 d-flex ps-2 pe-1'>
@@ -366,8 +366,8 @@ export const Report = ({ setcheckoutSlot, checkoutSlot, onCheckoutCompleted, set
                                                 <td>{report.pricingType}</td>
                                                 <td className='text-center'>{report.floorId}</td>
                                                 <td className='text-center'>{report.slotNumber}</td>
-                                                <td>{formatDate(report.entryTime, 'ddMMMyyyy')}</td>
-                                                <td>{report.exitTime && report.status === 'Exit' ? formatDate(report.exitTime, 'ddMMMyyyy') : ' '}</td>
+                                                <td>{formatDate(report.entryTime, 'ddMMMyyyyHr')}</td>
+                                                <td>{report.exitTime && report.status === 'Exit' ? formatDate(report.exitTime, 'ddMMMyyyyHr') : ' '}</td>
                                                 <td>{report.status === 'Exit' ? report.totalHrs || ' ' : ''}</td>
                                                 <td className='text-end'>{report.status === 'Exit' ? formatPrice(report.amount) || ' ' : ''}</td>
                                                 <td>{report.modeOfPayment || ' '}</td>
@@ -382,7 +382,7 @@ export const Report = ({ setcheckoutSlot, checkoutSlot, onCheckoutCompleted, set
                             </div>
                             {!isCheckout && 
                             <div className='d-inline justify-content-end'>
-                                <p className='p-0 m-0'>Total: <span className='fw-bold'>{formatPrice(total)}</span></p>
+                                <p className='p-0 m-0'>{total > 0 && <>Total: <span className='fw-bold'>{formatPrice(total)}</span></>}</p>
                                 <p>Total Parked: <span className='fw-bold'>{report.length}</span></p>
                             </div> }
                             <div class="d-flex justify-content-end p-2">

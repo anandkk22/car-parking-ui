@@ -270,7 +270,7 @@ export const AllocateSlabs = ({ allocateNewSlab, setAllocateNewSlab, onSlotAlloc
                     <Modal.Body ref={printRef}>
                         <div className='row'>
                             <div className='container d-flex mb-2'>
-                                <div className='col-sm-6'>Date: <span className='fw-bold'>{date}</span></div>
+                                <div className='col-sm-6'>Date: <span className='fw-bold'>{formatDate(date)}</span></div>
                                 <div className='col-sm-6'>Transaction Number: <span className='fw-bold'>{responseData?.transactionId}</span></div>
                             </div>
                             <div className='container d-flex mb-2'>

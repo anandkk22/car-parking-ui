@@ -12,6 +12,7 @@ import { Report } from "./report/Report";
 import { useFloor } from '../../context/FloorContext';
 import { useAddSlot } from '../../context/AddSlotContext';
 import { useCheckInOut } from '../../context/CheckinContext';
+import { AdminPanel } from './adminPanel/AdminPanel'
 export const Dashboard = () => {
     const { floorList: floors, setFloors } = useFloor();
     const [activeFloor, setActiveFloor] = useState(null);
@@ -27,6 +28,7 @@ export const Dashboard = () => {
     const [newSlot, setNewSlot] = useState(false);
     const [allocateNewSlab, setAllocateNewSlab] = useState(false);
     const [viewFloorDetails, setViewFloorDetails] = useState(false);
+    const [viewAdminPanel, setViewAdminPanel] = useState(false);
     const [floorDetails, setFloorDetails] = useState([]);
     const [checkoutSlot, setcheckoutSlot] = useState(false);
     const [searchVehicle, setSearchSearchVehicle] = useState('');
@@ -37,6 +39,7 @@ export const Dashboard = () => {
     const addSlot = () => setNewSlot(true);
     const addAllocateSlab = () => setAllocateNewSlab(true);
     const onCheckoutSlot = () => setcheckoutSlot(true);
+    const showAdminPanel = () => setViewAdminPanel(true);
     const totalAvailableWidth = floorSlots.length > 0 ? (totalAvailableSlot / floorSlots.length) * 100 : 0;
     const totalOccupiedWidth = floorSlots.length > 0 ? (totalOccupiedSlot / floorSlots.length) * 100 : 0;
 
@@ -54,9 +57,18 @@ export const Dashboard = () => {
         setParkedRefreshVersion((version) => version + 1);
     }, [refreshParkingSlots]);
 
+    const handleAddSlotModalChange = (isOpen) => {
+        setNewSlot(isOpen);
+        if (!isOpen) {
+            handleParkingDataChanged().catch((error) => toast.error(error.message));
+        }
+    };
+
     const searchByVehicleNumber = (e) => {
         const inputValue = e.target.value.toLowerCase();
         setSearchSearchVehicle(inputValue);
+        const filteredSlots = floorSlots.filter((slot) => slot.status === 'occupied');
+        setselectedFloor(filteredSlots);
     }
 
     const showOnlyCheckoutSlots = () => {
@@ -106,7 +118,7 @@ export const Dashboard = () => {
         if (!floors) {
             return;
         }
-        const viewFloors = floors.map((item) => Number(item.description));
+        const viewFloors = floors.map((item) => Number(item.floorId));
         async function getFloorDetail() {
             const getFloors = [];
             for (const floor of viewFloors) {
@@ -183,10 +195,10 @@ export const Dashboard = () => {
                                                 </div>
                                                 <div className="d-flex justify-content-between align-items-center">
                                                     <button className="small btn btn-link ps-0 fs-13" onClick={addFloor}>
-                                                        <i className="bi bi-plus-square me-2 text-primary"></i><span className="text-primary">Add Floor</span>
+                                                        <i className="bi bi-plus-square me-1 text-primary"></i><span className="text-primary">Add Floor</span>
                                                     </button>
                                                     <button className="small btn btn-link pe-0 fs-13" onClick={onViewFloorDetails}>
-                                                        <i className="bi bi-binoculars me-2 text-primary"></i><span className="text-primary">View</span>
+                                                        <i className="bi bi-binoculars me-1 text-primary"></i><span className="text-primary">View</span>
                                                     </button>
                                                 </div>
                                             </div>
@@ -201,7 +213,7 @@ export const Dashboard = () => {
                                                     <i className="bi bi-columns-gap fs-2 text-danger"></i>
                                                 </div>
                                                 <button className="small btn btn-link ps-0 fs-13" onClick={addSlot}>
-                                                    <i className="bi bi-plus-square me-2 text-primary"></i><span className="text-primary">Add Slot</span>
+                                                    <i className="bi bi-plus-square me-1 text-primary"></i><span className="text-primary">Add Slot</span>
                                                 </button>
                                             </div>
                                         </div>
@@ -211,34 +223,43 @@ export const Dashboard = () => {
                                     <div className="col-sm-6 p-3">
                                         <div className="card h-100">
                                             <div className="card-body">
-                                                <div className="fs-5 card-title fw-bold">Available Slots</div>
-                                                <div className='align-items-center justify-content-between'>
-                                                    <div className="progress" style={{ height: '30px' }}>
-                                                        <div className="progress-bar" role="progressbar" style={{ width: totalAvailableWidth + '%' }} aria-valuenow={totalAvailableSlot} aria-valuemin="0" aria-valuemax={floorSlots.length - reserved.length}>{totalAvailableSlot || 0}</div>
+                                                <div className="fs-5 card-title fw-bold">Parking Activity </div>
+                                                <div class="progress-stacked" style={{ height: '30px' }}>
+                                                    <div class="progress" role="progressbar" aria-label="Segment one" style={{ height: '30px', width: totalAvailableWidth + '%' }} aria-valuenow={totalAvailableSlot} aria-valuemin="0" aria-valuemax={floorSlots.length - reserved.length}>
+                                                        <div class="progress-bar">{totalAvailableSlot || 0}</div>
+                                                    </div>
+                                                    <div class="progress" role="progressbar" style={{height: '30px', width: totalOccupiedWidth + '%' }} aria-valuenow={totalOccupiedSlot} aria-valuemin="0" aria-valuemax={totalOccupiedSlot - reserved.length}>
+                                                        <div class="progress-bar bg-danger">{totalOccupiedSlot || 0}</div>
                                                     </div>
                                                 </div>
-                                                <button className="small btn btn-link mt-3 ps-0 fs-13" onClick={addAllocateSlab} disabled={totalAvailableSlot === 0}>
-                                                    <i className="bi bi-plus-square me-2 text-primary"></i><span className="text-primary">CheckIn</span>
-                                                </button>
+                                                <div className="d-flex justify-content-between align-items-center">
+                                                    <button className="small btn btn-link mt-3 ps-0 fs-13" onClick={addAllocateSlab} disabled={totalAvailableSlot === 0}>
+                                                    <i className="bi bi-plus-square me-1 text-primary"></i><span className="text-primary">CheckIn</span>
+                                                    </button>
+                                                    <button className="small btn btn-link mt-3 ps-0 pe-0 fs-13" onClick={showOnlyCheckoutSlots}>
+                                                        <i className="bi bi-dash-square me-1 text-primary"></i><span className="text-primary">Checkout</span>
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                     <div className="col-sm-6 p-3">
                                         <div className="card h-100">
                                             <div className="card-body">
-                                                <div className="fs-5 card-title fw-bold">Occupied Slots</div>
+                                                <div className="fs-5 card-title fw-bold">Admin Panel</div>
                                                 <div className='align-items-center justify-content-between'>
                                                     <div className="progress" style={{ height: '30px' }}>
-                                                        <div className="progress-bar bg-danger" role="progressbar" style={{ width: totalOccupiedWidth + '%' }} aria-valuenow={totalOccupiedSlot} aria-valuemin="0" aria-valuemax={totalOccupiedSlot - reserved.length}>{totalOccupiedSlot || 0}</div>
+                                                        {/* <div className="progress-bar bg-danger" role="progressbar" style={{ width: totalOccupiedWidth + '%' }} aria-valuenow={totalOccupiedSlot} aria-valuemin="0" aria-valuemax={totalOccupiedSlot - reserved.length}>{totalOccupiedSlot || 0}</div> */}
                                                     </div>
                                                 </div>
                                                 <div className="d-flex justify-content-between align-items-center">
-                                                    <button className="small btn btn-link mt-3 ps-0 fs-13" onClick={showOnlyCheckoutSlots}>
-                                                        <i className="bi bi-dash-square me-2 text-primary"></i><span className="text-primary">Checkout</span>
+                                                    <button className="small btn btn-link mt-3 ps-0 pe-0 fs-13" onClick={showAdminPanel}>
+                                                        <i className="bi bi-person-square me-1 text-primary"></i><span className="text-primary">Admin Panel</span>
                                                     </button>
-                                                    <button className="small btn btn-link mt-3 ps-0 fs-13" onClick={onCheckoutSlot}>
-                                                        <i className="bi bi-calendar-date me-2 text-primary"></i><span className="text-primary">Report</span>
+                                                     <button className="small btn btn-link mt-3 ps-0 fs-13" onClick={onCheckoutSlot}>
+                                                        <i className="bi bi-calendar-date me-1 text-primary"></i><span className="text-primary">Report</span>
                                                     </button>
+                                                   
                                                 </div>
                                             </div>
                                         </div>
@@ -251,7 +272,7 @@ export const Dashboard = () => {
             </section>
             {/* <ChatApp /> */}
             <AddFloor newFloor={newFloor} setNewFloor={setNewFloor} />
-            <AddSlot newSlot={newSlot} setNewSlot={setNewSlot} floors={floors} setFloorSlots={setFloorSlots} />
+            <AddSlot newSlot={newSlot} setNewSlot={handleAddSlotModalChange} floors={floors} setFloorSlots={setFloorSlots} />
             <AllocateSlabs
                 allocateNewSlab={allocateNewSlab}
                 setAllocateNewSlab={setAllocateNewSlab}
@@ -265,6 +286,7 @@ export const Dashboard = () => {
                 isCheckout={isCheckout}
             />
             <ViewFloor viewFloorDetails = {viewFloorDetails}  setViewFloorDetails ={setViewFloorDetails} floors={floors} floorDetails={floorDetails}/>
+            <AdminPanel viewAdminPanel = {viewAdminPanel} setViewAdminPanel = {setViewAdminPanel} />
         </main>
     );
 }
